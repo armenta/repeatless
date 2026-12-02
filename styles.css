@@ -314,6 +314,7 @@ section { scroll-margin-top: 72px; }
 .promises-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(24px, 5vw, 72px); align-items: start; }
 .promise-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .promise-list li { padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 16px; }
+.promise-list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .promise-list strong { display: block; color: var(--text); font-size: 18px; margin-bottom: 6px; }
 
 /* ---------- FAQ ---------- */
