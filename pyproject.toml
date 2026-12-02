@@ -1,0 +1,10 @@
+[project]
+name = "repeatless-co"
+version = "0.1.0"
+description = "The repeatless.co marketing site as a fused-render app (static page, no Python)."
+requires-python = ">=3.10"
+# The app has no .py files; this file keeps it on the zero-install interpreter.
+dependencies = []
+
+[tool.uv]
+package = false

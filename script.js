@@ -1,0 +1,284 @@
+/* Repeatless: small, dependency-free site behaviour.
+ *
+ * ── EDIT THESE BEFORE LAUNCH ─────────────────────────────────────────────
+ * bookingUrl: your Calendly / Cal.com link for the free 15-minute chat.
+ *             Leave "" and every "Book" button scrolls to the contact form.
+ * The form endpoint lives on the <form action="..."> in index.html.
+ *
+ * ── fused-render app copy ────────────────────────────────────────────────
+ * Copied from ~/Documents/repeatless/site/script.js. Inside fused-render every
+ * piece of view state lives in the page URL through fused.params, so a copied
+ * link reopens the page exactly as it was:
+ *   section  who|offers|how|promises|faq|contact   (absent = top of page)
+ *   demo     hand|auto                             (absent = autoplay loop)
+ *   faq      open FAQ items, 0-based, e.g. "0,3"
+ *   menu     "1" while the mobile menu is open
+ *   name, email, task   contact-form drafts
+ * Controls write params; fused.params.onChange -> draw() is the single path
+ * that changes the page. Outside fused-render the same code keeps the state
+ * in a local object, so the file still works as a plain static site.
+ */
+const CONFIG = {
+  bookingUrl: "", // PLACEHOLDER e.g. "https://calendly.com/YOUR_HANDLE/15min"
+};
+
+(function () {
+  "use strict";
+
+  // ── Preview gate (/apps cards, hovers): static page, no timers, no writes ─
+  function isPreview() {
+    if (new URLSearchParams(location.search).get("_preview") === "1") return true;
+    try {
+      let w = window;
+      while (w.parent && w.parent !== w) {
+        w = w.parent;
+        if (new URLSearchParams(w.location.search).get("_preview") === "1") return true;
+      }
+    } catch (e) { /* cross-origin ancestor: the climb ends here */ }
+    return false;
+  }
+  const PREVIEW = isPreview();
+  if (PREVIEW) document.documentElement.classList.add("is-preview");
+
+  // ── State: URL params under fused-render, a local object elsewhere ─────
+  const P = window.fused && window.fused.params ? window.fused.params : null;
+  const IN_FUSED = !!P;
+  const local = {};
+  const read = (k) => {
+    // In preview the URL is read-only: local clicks shadow it, never write it.
+    const v = P && !(PREVIEW && k in local) ? P.get(k) : local[k];
+    return v == null || v === "" ? null : String(v);
+  };
+  const write = (k, v, replace) => {
+    const val = v == null || v === "" ? null : String(v);
+    if (read(k) === val) return;
+    if (P && !PREVIEW) {
+      try { P.set(k, val, replace ? { history: "replace" } : undefined); }
+      catch (err) { console.warn("[repeatless] could not save", k, err); }
+    } else {
+      if (val === null) delete local[k]; else local[k] = val;
+      draw();
+    }
+  };
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) { /* ignore */ }
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ── Booking links ──────────────────────────────────────────────────────
+  const booking = (CONFIG.bookingUrl || "").trim();
+  document.querySelectorAll("[data-book]").forEach((a) => {
+    if (booking) {
+      a.href = booking;
+      a.target = "_blank";
+      a.rel = "noopener";
+    } else if (a.hasAttribute("data-book-only")) {
+      // "Book a time directly" makes no sense without a booking page.
+      const li = a.closest("li");
+      if (li) li.remove();
+    }
+  });
+
+  // ── Sections: which one is in view <-> ?section= ─────────────────────────
+  const SECTION_IDS = ["top", "who", "offers", "how", "promises", "faq", "contact"];
+  const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean);
+  const header = document.querySelector("[data-header]");
+  const normSection = (v) => (v && SECTION_IDS.includes(v) ? v : "top");
+
+  function sectionInView() {
+    const doc = document.documentElement;
+    if (window.scrollY > 0 && window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
+      return sections[sections.length - 1].id;
+    }
+    const line = (header ? header.offsetHeight : 0) + window.innerHeight * 0.25;
+    let cur = sections[0].id;
+    for (const s of sections) if (s.getBoundingClientRect().top <= line) cur = s.id;
+    return cur;
+  }
+  function scrollToSection(id, smooth) {
+    const behavior = smooth && !reduce ? "smooth" : "instant";
+    if (id === "top") { window.scrollTo({ top: 0, behavior }); return; }
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior, block: "start" });
+  }
+
+  let sectionApplied; // last ?section= value draw() acted on
+  function applySection(smooth) {
+    const want = normSection(read("section"));
+    if (want === sectionApplied) return;
+    sectionApplied = want;
+    if (want !== sectionInView()) scrollToSection(want, smooth);
+  }
+
+  // Scrolling by hand records the section once the page settles.
+  let scrollTimer = 0;
+  window.addEventListener("scroll", () => {
+    if (PREVIEW) return;
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const id = sectionInView();
+      sectionApplied = id;
+      write("section", id === "top" ? null : id, true);
+    }, 250);
+  }, { passive: true });
+
+  // In-page links (#who, #contact, skip link…) go through the param instead of
+  // the frame's own #hash, so the shell URL carries where you are.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute("href").slice(1);
+    const target = id && document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    const sec = SECTION_IDS.includes(id) ? id : normSection(target.closest("section") && target.closest("section").id);
+    if (id === "main") {
+      target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    }
+    if (normSection(read("section")) === sec) scrollToSection(sec, true);
+    else write("section", sec === "top" ? null : sec);
+  });
+
+  // ── Mobile menu <-> ?menu=1 ───────────────────────────────────────────
+  const menuBtn = document.querySelector("[data-menu]");
+  const nav = document.getElementById("site-nav");
+  function applyMenu() {
+    if (!menuBtn || !nav) return;
+    const open = read("menu") === "1";
+    nav.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+  }
+  if (menuBtn && nav) {
+    const close = () => write("menu", null);
+    menuBtn.addEventListener("click", () => write("menu", read("menu") === "1" ? null : "1"));
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && read("menu") === "1") close(); });
+  }
+
+  // ── Footer year ────────────────────────────────────────────────────────
+  document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+
+  // ── Hero demo: the same four steps, by hand vs. with Repeatless <-> ?demo= ─
+  const demo = document.querySelector("[data-demo]");
+  let applyDemo = () => {};
+  if (demo) {
+    const steps = [...demo.querySelectorAll(".flow li")];
+    const buttons = [...demo.querySelectorAll("[data-mode]")];
+    const rec = demo.querySelector("[data-rec]");
+    let timers = [];
+
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    const setMode = (mode) => {
+      clear();
+      demo.dataset.state = mode;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+      if (rec) rec.textContent = mode === "auto" ? "Runs itself" : "Recorded once";
+      steps.forEach((s) => s.classList.toggle("done", mode === "auto"));
+    };
+    // loop = untouched autoplay: by hand, then with Repeatless, then again.
+    const playHand = (loop) => {
+      setMode("hand");
+      if (reduce) return;
+      steps.forEach((s, i) => timers.push(setTimeout(() => s.classList.add("done"), 700 + i * 750)));
+      if (loop) timers.push(setTimeout(() => { setMode("auto"); timers.push(setTimeout(() => playHand(true), 4200)); }, 700 + steps.length * 750 + 900));
+    };
+
+    let demoApplied; // last ?demo= value draw() acted on
+    applyDemo = () => {
+      const raw = read("demo");
+      const want = raw === "hand" || raw === "auto" ? raw : null;
+      if (want === demoApplied) return;
+      demoApplied = want;
+      if (PREVIEW) { setMode(want || "auto"); return; }
+      if (want === "auto") setMode("auto");
+      else if (want === "hand") playHand(false);
+      else if (reduce) setMode("auto");
+      else playHand(true);
+    };
+
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      const mode = b.dataset.mode;
+      if (read("demo") === mode) { if (mode === "hand") playHand(false); } // replay
+      else write("demo", mode);
+    }));
+  }
+
+  // ── FAQ <-> ?faq=0,3 ──────────────────────────────────────────────────
+  const details = [...document.querySelectorAll(".qa details")];
+  function applyFaq() {
+    const open = new Set((read("faq") || "").split(",").filter(Boolean).map(Number));
+    details.forEach((d, i) => { const o = open.has(i); if (d.open !== o) d.open = o; });
+  }
+  details.forEach((d) => d.addEventListener("toggle", () => {
+    write("faq", details.map((x, j) => (x.open ? j : -1)).filter((j) => j >= 0).join(","));
+  }));
+
+  // ── Contact form ───────────────────────────────────────────────────────
+  const form = document.querySelector("[data-form]");
+  const fields = form ? {
+    name: form.querySelector("#f-name"),
+    email: form.querySelector("#f-email"),
+    task: form.querySelector("#f-task"),
+  } : {};
+  function applyForm() {
+    for (const [k, el] of Object.entries(fields)) {
+      if (!el || document.activeElement === el) continue; // never fight the caret
+      const v = read(k) || "";
+      if (el.value !== v) el.value = v;
+    }
+  }
+  if (form) {
+    // Drafts -> params (debounced while typing, flushed on blur).
+    for (const [k, el] of Object.entries(fields)) {
+      if (!el) continue;
+      let t = 0;
+      const flush = () => { clearTimeout(t); write(k, el.value, true); };
+      el.addEventListener("input", () => { clearTimeout(t); t = setTimeout(flush, 300); });
+      el.addEventListener("blur", flush);
+    }
+
+    const status = form.querySelector("[data-status]");
+    const say = (msg, cls) => { status.textContent = msg; status.className = "form-status " + (cls || ""); };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const endpoint = form.getAttribute("action") || "";
+      if (!endpoint || endpoint.includes("YOUR_FORM_ID")) {
+        say("This form isn't connected yet. Please email hello@repeatless.co instead.", "err");
+        return;
+      }
+      if (IN_FUSED) {
+        // The app copy never goes to the network; the live site posts the form.
+        say("Preview only: the form isn't sent from fused-render. On repeatless.co it goes to your form endpoint.", "err");
+        return;
+      }
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      say("Sending…");
+      try {
+        const res = await fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        form.reset();
+        Object.keys(fields).forEach((k) => write(k, null));
+        say("Got it, thanks. We'll reply by email soon.", "ok");
+      } catch (err) {
+        say("Something went wrong sending that. Please email hello@repeatless.co.", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  // ── One render path ────────────────────────────────────────────────────
+  let firstDraw = true;
+  function draw() {
+    applyMenu();
+    applyDemo();
+    applyFaq();
+    applyForm();
+    applySection(!firstDraw);
+    firstDraw = false;
+  }
+  if (P) P.onChange(draw);
+  draw();
+})();

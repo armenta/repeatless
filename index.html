@@ -1,60 +1,399 @@
-<!DOCTYPE html>
-<html data-fused-theme="shell">
+<!doctype html>
+<html lang="en" data-fused-theme="shell">
 <head>
-<meta charset="utf-8" />
-<!-- Declares this page a fused app's entry — keep it near the top of <head>
-     (detection reads only the first 4 KiB). -->
-<meta name="fused-app" />
-<!-- The fused page API version this app was authored against (see
-     fused_render/fused_api_version.py). The app page offers a "Migrate"
-     task when the runtime has moved past it. -->
-<meta name="fused-api-version" content="1" />
-<meta name="fused-app-id" content="repeatless-co-b61837ed" />
-<title>New app</title>
-<style>
-  /* --fused-* come from the shell (colour preset + light/dark); the literals are
-     the standalone fallbacks. See the fused-render-theming skill. */
-  :root       { color-scheme: dark;  --bg: var(--fused-bg, #101318); --text: var(--fused-fg, #dce2ea); --muted: var(--fused-fg-muted, #9aa0a6); --line: var(--fused-border, #2a303a); }
-  :root[data-theme="light"]
-              { color-scheme: light; --bg: var(--fused-bg, #f7f8fa); --text: var(--fused-fg, #1a1f27); --muted: var(--fused-fg-muted, #5f6672); --line: var(--fused-border, #d8dce3); }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 14px;
-    color: var(--text);
-    background: var(--bg);
+  <meta charset="utf-8" />
+  <meta name="fused-app" />
+  <meta name="fused-api-version" content="1" />
+  <meta name="fused-app-id" content="repeatless-co-b61837ed" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Repeatless | Show us the task once. We'll make it repeatless.</title>
+  <meta name="description" content="Repeatless automates repetitive work for small businesses. Show us a task once and we build the software that does it for you. Free 15-minute chat." />
+  <link rel="canonical" href="https://repeatless.co/" />
+  <meta name="theme-color" content="#0d0e0b" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / social cards (absolute URLs for the live site; never fetched here) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Repeatless" />
+  <meta property="og:url" content="https://repeatless.co/" />
+  <meta property="og:title" content="Repeatless | Show us the task once. We'll make it repeatless." />
+  <meta property="og:description" content="Workflow automation for small businesses and solo operators. Show us a task once, and we build the software that does it for you." />
+  <meta property="og:image" content="https://repeatless.co/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Repeatless | Show us the task once. We'll make it repeatless." />
+  <meta name="twitter:description" content="Workflow automation for small businesses and solo operators. Free 15-minute intro chat." />
+  <meta name="twitter:image" content="https://repeatless.co/assets/og-image.png" />
+
+  <!-- Stylesheet + icons. fused-render serves this page at /render?path=…, not from
+       its own folder, so bare relative URLs 404. fused.rawUrl() resolves them
+       beside this file; outside fused-render the plain relative path is used.
+       document.write keeps the stylesheet parser-inserted (render-blocking, no
+       unstyled flash). -->
+  <script>
+    (function () {
+      var hasFused = !!(window.fused && typeof fused.rawUrl === "function");
+      function asset(p) { return hasFused ? fused.rawUrl(p) : p; }
+      function attr(u) { return String(u).replace(/&/g, "&amp;").replace(/"/g, "&quot;"); }
+      window.__rlAsset = asset;
+      document.write(
+        '<link rel="icon" href="' + attr(asset("assets/favicon.svg")) + '" type="image/svg+xml" />' +
+        '<link rel="icon" href="' + attr(asset("assets/favicon-32.png")) + '" sizes="32x32" type="image/png" />' +
+        '<link rel="apple-touch-icon" href="' + attr(asset("assets/apple-touch-icon.png")) + '" />' +
+        '<link rel="stylesheet" href="' + attr(asset("styles.css")) + '" />'
+      );
+    })();
+  </script>
+  <noscript><link rel="stylesheet" href="styles.css" /></noscript>
+
+  <style>
+    /* App-only additions (the site's own look lives in styles.css, unchanged).
+       The brand palette is fixed by design, so it reads the same in the shell's
+       light and dark themes. */
+    html { background: #fbfbf5; color-scheme: light; }
+    html.is-preview .orb::after { animation: none; }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "Repeatless",
+    "url": "https://repeatless.co/",
+    "logo": "https://repeatless.co/assets/logo.png",
+    "email": "hello@repeatless.co",
+    "slogan": "Show us the task once. We'll make it repeatless.",
+    "description": "Workflow automation for small businesses: workflow audits, custom automations and integrations.",
+    "areaServed": "US",
+    "makesOffer": [
+      { "@type": "Offer", "name": "Intro chat (15 minutes)", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "AI Workflow Audit", "priceSpecification": { "@type": "PriceSpecification", "minPrice": "125", "priceCurrency": "USD" } },
+      { "@type": "Offer", "name": "Custom builds and integrations", "description": "Quoted per project" }
+    ]
   }
-  main { max-width: 640px; margin: 0 auto; padding: 48px 24px; }
-  h1 { font-size: 18px; margin: 0 0 12px; }
-  p  { color: var(--muted); line-height: 1.5; }
-  code {
-    font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 12px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 1px 5px;
-  }
-</style>
+  </script>
 </head>
 <body>
-  <!-- This is the app's entry view. The shell injects the `fused` runtime
-       (params, runPython, readFile, …) — no <script src> or network needed.
-       Replace everything below; see CLAUDE.md and .claude/skills/ for the
-       full authoring contract. -->
-  <main>
-    <h1>New fused-render app</h1>
-    <p>
-      Edit <code>index.html</code> to build this app. Put view state in
-      <code>fused.params</code> (it syncs to the URL), and compute with
-      <code>fused.runPython("./file.py", { ... })</code>.
-    </p>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Repeatless home">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <circle cx="20" cy="20" r="16.5" fill="none" stroke="#ffff00" stroke-width="6" />
+          <circle cx="20" cy="20" r="10" fill="none" stroke="#00ff00" stroke-width="4.5" />
+          <rect x="17.6" y="17.6" width="4.8" height="4.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.3" />
+        </svg>
+        <span class="wordmark">Repeatless<span class="tld">.co</span></span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
+        <span class="sr">Menu</span><span class="burger" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="nav" aria-label="Primary">
+        <a href="#who">Who it's for</a>
+        <a href="#offers">Offers</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-yellow btn-sm" href="#contact" data-book>Book a free chat</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO ------------------------------------------------------------ -->
+    <section class="hero" id="top" aria-labelledby="hero-h">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow eyebrow-dark"><span class="dot" aria-hidden="true"></span>Workflow automation for small businesses</p>
+          <h1 id="hero-h">Show us the task once.<br /><span class="hl">We'll make it repeatless.</span></h1>
+          <p class="lede">
+            Share your screen and walk through the work you do every day, every week, every order.
+            We turn the repeatable parts into software that does them for you, so your hours go to the
+            work only you can do.
+          </p>
+          <div class="actions">
+            <a class="btn btn-yellow" href="#contact" data-book>Book a free 15-minute chat</a>
+            <a class="btn btn-ghost" href="#offers">See offers &amp; pricing</a>
+          </div>
+          <p class="fine">Free. 15 minutes. No pitch deck, no obligation.</p>
+        </div>
+
+        <figure class="demo" data-demo data-state="hand" aria-labelledby="demo-cap">
+          <div class="orb" aria-hidden="true"></div>
+          <div class="window">
+            <div class="win-bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-title">Order intake</span>
+              <span class="rec" data-rec>Recorded once</span>
+            </div>
+            <div class="toggle" role="group" aria-label="Show this workflow done by hand or by Repeatless">
+              <button type="button" data-mode="hand" aria-pressed="true">By hand</button>
+              <button type="button" data-mode="auto" aria-pressed="false">With Repeatless</button>
+            </div>
+            <ol class="flow">
+              <li style="--i:0"><span class="tick" aria-hidden="true"></span>Open the new order email</li>
+              <li style="--i:1"><span class="tick" aria-hidden="true"></span>Copy name, items and total</li>
+              <li style="--i:2"><span class="tick" aria-hidden="true"></span>Paste a row into the sheet</li>
+              <li style="--i:3"><span class="tick" aria-hidden="true"></span>Send the "got it, thanks" reply</li>
+            </ol>
+            <div class="meter">
+              <span class="meter-hand"><strong>6 min</strong> &times; 40 orders a week, by hand</span>
+              <span class="meter-auto"><strong>0 min</strong> &middot; runs on its own, every order</span>
+            </div>
+          </div>
+          <figcaption id="demo-cap">Illustrative example. Your workflow will look different.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- WHO IT'S FOR ------------------------------------------------------ -->
+    <section class="who" id="who" aria-labelledby="who-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">Who it's for</p>
+          <h2 id="who-h">For people who wear every hat.</h2>
+          <p class="sub">If you run the business <em>and</em> the back office, the back office usually wins. That's the work we take off your plate.</p>
+        </div>
+        <ul class="who-grid">
+          <li class="who-card">
+            <h3>Small-business owners</h3>
+            <p>You sell, serve and do the books. The copy-paste between them is what eats your evenings.</p>
+          </li>
+          <li class="who-card">
+            <h3>Freelancers &amp; solo operators</h3>
+            <p>Invoices, follow-ups and client onboarding take the hours you meant to bill.</p>
+          </li>
+          <li class="who-card">
+            <h3>Side hustles &amp; family businesses</h3>
+            <p>Time after the day job is too short to spend moving orders into spreadsheets.</p>
+          </li>
+          <li class="who-card">
+            <h3>Small teams</h3>
+            <p>Same report, same emails, same hand-offs, every week, done by people you'd rather have on real work.</p>
+          </li>
+        </ul>
+
+        <div class="repeats" aria-labelledby="repeats-h">
+          <h3 id="repeats-h" class="repeats-h">Sound familiar?</h3>
+          <ul class="chips">
+            <li><span class="x" aria-hidden="true">&#x21bb;</span>Copying orders into a spreadsheet</li>
+            <li><span class="x" aria-hidden="true">&#x21bb;</span>Chasing unpaid invoices</li>
+            <li><span class="x" aria-hidden="true">&#x21bb;</span>Answering the same five emails</li>
+            <li><span class="x" aria-hidden="true">&#x21bb;</span>Building the Monday report</li>
+            <li><span class="x" aria-hidden="true">&#x21bb;</span>Moving contacts between apps</li>
+            <li><span class="x" aria-hidden="true">&#x21bb;</span>Renaming and filing documents</li>
+            <li><span class="x" aria-hidden="true">&#x21bb;</span>Re-typing data from PDFs</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- OFFERS ------------------------------------------------------------ -->
+    <section class="offers" id="offers" aria-labelledby="offers-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">Offers &amp; pricing</p>
+          <h2 id="offers-h">Start small. Pay for what saves you time.</h2>
+          <p class="sub">Every engagement starts with a conversation. You'll know the price before any paid work begins.</p>
+        </div>
+
+        <div class="offer-grid">
+          <article class="offer">
+            <p class="offer-tag">Step one</p>
+            <h3>Intro chat</h3>
+            <p class="price"><span class="amt">Free</span><span class="per">15 minutes</span></p>
+            <p class="offer-body">Tell us what you keep repeating. We'll tell you honestly whether it's worth automating.</p>
+            <ul class="ticks">
+              <li>Video call, no prep needed</li>
+              <li>Bring one task that annoys you</li>
+              <li>No pitch, no obligation</li>
+            </ul>
+            <a class="btn btn-outline" href="#contact" data-book>Book the chat</a>
+          </article>
+
+          <article class="offer offer-featured">
+            <p class="offer-tag">Most people start here</p>
+            <h3>AI Workflow Audit</h3>
+            <!-- PLACEHOLDER price: confirm before launch (HubSpoke goal: $125 to $150 per session). -->
+            <p class="price"><span class="amt" data-placeholder="audit-price">From $125</span><span class="per">per session &middot; 60&ndash;90 min</span></p>
+            <p class="offer-body">Share your screen and walk us through your week. We map your tools, pick the two or three automations that pay off fastest, and hand you a one-page Repeatless playbook.</p>
+            <ul class="ticks">
+              <li>Screen-share walkthrough of your real work</li>
+              <li>2&ndash;3 automations ranked by time saved</li>
+              <li>A one-page playbook you keep</li>
+              <li>Yours to act on, with or without us</li>
+            </ul>
+            <a class="btn btn-ink" href="#contact" data-book>Book an audit</a>
+          </article>
+
+          <article class="offer">
+            <p class="offer-tag">When you're ready to build</p>
+            <h3>Custom builds &amp; integrations</h3>
+            <p class="price"><span class="amt amt-sm">Quoted per project</span><span class="per">price agreed before work starts</span></p>
+            <p class="offer-body">We build the software that removes the repeat: automations, small tools, and connections between the apps you already use.</p>
+            <ul class="ticks">
+              <li>Automations between your existing apps</li>
+              <li>CRM setup and data migrations</li>
+              <li>AI on top of data you already have, like Salesforce</li>
+              <li>Small custom tools shaped around your workflow</li>
+              <li>Plain-language handover notes</li>
+            </ul>
+            <a class="btn btn-outline" href="#contact">Ask for a quote</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS ------------------------------------------------------- -->
+    <section class="how" id="how" aria-labelledby="how-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow eyebrow-ink">How it works</p>
+          <h2 id="how-h">Three steps. Then it runs without you.</h2>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="num" aria-hidden="true">1</span>
+            <h3>Show us</h3>
+            <p>Share your screen and do the task the way you always do. Once is enough.</p>
+            <span class="out">You talk, we watch.</span>
+          </li>
+          <li class="step">
+            <span class="num" aria-hidden="true">2</span>
+            <h3>We map it</h3>
+            <p>We pick out the repeatable parts and tell you what's worth automating, and what isn't.</p>
+            <span class="out">A short, ranked plan.</span>
+          </li>
+          <li class="step">
+            <span class="num" aria-hidden="true">3</span>
+            <h3>We build it</h3>
+            <p>You get working software that does the repeat for you, plus plain notes on how it runs.</p>
+            <span class="out">The task stops coming back.</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- COMMITMENTS (no testimonials until real ones exist) -------------- -->
+    <section class="promises" id="promises" aria-labelledby="promises-h">
+      <div class="wrap promises-grid">
+        <div>
+          <p class="eyebrow">What you can count on</p>
+          <h2 id="promises-h">Straight answers, no lock-in.</h2>
+        </div>
+        <ul class="promise-list">
+          <li><strong>Price first.</strong> You get the price before any paid work starts.</li>
+          <li><strong>You own what we build.</strong> It runs in your accounts, on your tools.</li>
+          <li><strong>Plain language.</strong> No jargon, and notes your team can follow.</li>
+          <li><strong>Honest scope.</strong> If a task isn't worth automating, we'll say so.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ ----------------------------------------------------------------- -->
+    <section class="faq" id="faq" aria-labelledby="faq-h">
+      <div class="wrap faq-grid">
+        <div class="sec-head">
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-h">Questions people ask first.</h2>
+        </div>
+        <div class="qa">
+          <details>
+            <summary>What does it cost?</summary>
+            <p>The intro chat is free. A Workflow Audit starts at $125 per session. Custom builds and integrations are quoted per project, and you'll have the price before any work starts.</p>
+          </details>
+          <details>
+            <summary>Do I need to be technical?</summary>
+            <p>No. If you can share your screen and show us what you do, that's all we need. We choose tools you can keep running, and explain them in plain language.</p>
+          </details>
+          <details>
+            <summary>What kind of tasks can you automate?</summary>
+            <p>Anything you do on a screen the same way, over and over: data entry, copying between apps, weekly reports, routine email replies, file naming, invoice follow-ups. If a task needs your judgment every time, we'll help you speed it up instead of handing it off.</p>
+          </details>
+          <details>
+            <summary>Which tools do you work with?</summary>
+            <p>The ones you already use: spreadsheets, email, calendars, CRMs like Salesforce, accounting and booking apps. The goal is to connect what you have, not make you switch.</p>
+          </details>
+          <details>
+            <summary>What about my data?</summary>
+            <p>We work inside your own accounts, with access you grant and can take back at any time. Before anything runs, you'll know exactly what it reads and what it changes.</p>
+          </details>
+          <details>
+            <summary>Will this replace people on my team?</summary>
+            <p>The aim is to take the copy-paste off people so they can spend their time on work that needs a human. Every automation is set up so your team can see what it does.</p>
+          </details>
+          <details>
+            <summary>What happens on the free chat?</summary>
+            <p>Fifteen minutes on the task you're tired of repeating. You'll leave knowing whether it's worth automating, and whether an audit makes sense. No pitch, no obligation.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALL TO ACTION ------------------------------------------------------ -->
+    <section class="cta" id="contact" aria-labelledby="cta-h">
+      <div class="wrap cta-grid">
+        <div class="cta-copy">
+          <p class="eyebrow eyebrow-dark"><span class="dot" aria-hidden="true"></span>Get started</p>
+          <h2 id="cta-h">What do you keep doing <span class="hl">over and over?</span></h2>
+          <p class="lede">Tell us in a sentence. We'll reply by email with a time for your free 15-minute chat.</p>
+          <ul class="cta-alt">
+            <li><a class="link-yellow" href="#contact" data-book data-book-only>Book a time directly &rarr;</a></li>
+            <!-- PLACEHOLDER contact email: confirm the mailbox exists (also in footer + JSON-LD). -->
+            <li>Or email <a class="link-yellow" href="mailto:hello@repeatless.co" data-placeholder="contact-email">hello@repeatless.co</a></li>
+          </ul>
+        </div>
+
+        <!-- PLACEHOLDER form endpoint: replace YOUR_FORM_ID with your Formspree form id
+             (or any service that accepts a POST of name/email/message). -->
+        <form class="lead-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" data-form data-placeholder="form-endpoint">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="f-task">The task you're tired of repeating</label>
+            <textarea id="f-task" name="message" rows="4" placeholder="e.g. Every Monday I copy last week's orders into a spreadsheet and email it to my partner." required></textarea>
+          </div>
+          <!-- spam trap: real people never fill this in -->
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
+          <input type="hidden" name="_subject" value="New Repeatless enquiry" />
+          <button class="btn btn-yellow btn-block" type="submit">Send it over</button>
+          <p class="form-status" role="status" aria-live="polite" data-status></p>
+          <p class="form-note">We only use your email to reply. No newsletter unless you ask.</p>
+        </form>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <a class="brand brand-foot" href="#top" aria-label="Back to top">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <circle cx="20" cy="20" r="16.5" fill="none" stroke="#ffff00" stroke-width="6" />
+          <circle cx="20" cy="20" r="10" fill="none" stroke="#00ff00" stroke-width="4.5" />
+          <rect x="17.6" y="17.6" width="4.8" height="4.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.3" />
+        </svg>
+        <span class="wordmark">Repeatless<span class="tld">.co</span></span>
+      </a>
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="#offers">Offers</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="mailto:hello@repeatless.co">hello@repeatless.co</a>
+      </nav>
+      <p class="copy">&copy; <span data-year>2026</span> Repeatless &middot; Since 2026</p>
+    </div>
+  </footer>
+
+  <!-- Site behaviour, resolved the same way as the stylesheet above. -->
   <script>
-    // Params are the state; controls write params; onChange re-renders.
-    function draw() {}
-    fused.params.onChange(draw);
-    draw();
+    document.write('<script src="' + String(window.__rlAsset("script.js")).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"><\/script>');
   </script>
 </body>
 </html>
