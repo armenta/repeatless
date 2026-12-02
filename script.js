@@ -244,7 +244,7 @@ const CONFIG = {
       if (!form.reportValidity()) return;
       const endpoint = form.getAttribute("action") || "";
       if (!endpoint || endpoint.includes("YOUR_FORM_ID")) {
-        say("This form isn't connected yet. Please email hello@repeatless.co instead.", "err");
+        say("This form isn't connected yet. Please try again later.", "err");
         return;
       }
       if (IN_FUSED) {
@@ -262,7 +262,7 @@ const CONFIG = {
         Object.keys(fields).forEach((k) => write(k, null));
         say("Got it, thanks. We'll reply by email soon.", "ok");
       } catch (err) {
-        say("Something went wrong sending that. Please email hello@repeatless.co.", "err");
+        say("Something went wrong sending that. Please try again in a moment.", "err");
       } finally {
         btn.disabled = false;
       }
