@@ -52,6 +52,7 @@
        The brand palette is fixed by design, so it reads the same in the shell's
        light and dark themes. */
     html { background: #fbfbf5; color-scheme: light; }
+    html[data-theme="dark"] { background: #11130e; }
     html.is-preview .orb::after { animation: none; }
   </style>
 
@@ -383,6 +384,34 @@
       <p class="copy">&copy; <span data-year>2026</span> Repeatless &middot; Since 2026</p>
     </div>
   </footer>
+
+  <!-- Make it yours: a small, playful taste of software that bends to the person using it. -->
+  <aside class="dock" data-dock aria-label="Make this page yours">
+    <div class="dock-panel" id="dock-panel" data-dock-panel hidden>
+      <p class="dock-h">This page just rebuilt itself around you.</p>
+      <p class="dock-p">One tap, a whole new look. Software built for how <em>you</em> work flips just as easily.</p>
+      <p class="dock-label" id="dock-mode-l">Mode</p>
+      <div class="toggle" role="group" aria-labelledby="dock-mode-l">
+        <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </div>
+      <p class="dock-label" id="dock-accent-l">Accent</p>
+      <div class="swatches" role="group" aria-labelledby="dock-accent-l">
+        <button type="button" data-accent-set="yellow" style="--swatch:#ffff00" aria-label="Yellow" aria-pressed="true"></button>
+        <button type="button" data-accent-set="pink" style="--swatch:#ff5fa8" aria-label="Pink" aria-pressed="false"></button>
+        <button type="button" data-accent-set="sky" style="--swatch:#36c5ff" aria-label="Sky blue" aria-pressed="false"></button>
+        <button type="button" data-accent-set="orange" style="--swatch:#ff9d1c" aria-label="Orange" aria-pressed="false"></button>
+        <button type="button" data-accent-set="violet" style="--swatch:#b69cff" aria-label="Violet" aria-pressed="false"></button>
+      </div>
+      <div class="dock-foot">
+        <span data-dock-note aria-live="polite">Light &middot; Yellow</span>
+        <button type="button" class="dock-reset" data-dock-reset>Reset</button>
+      </div>
+    </div>
+    <button class="dock-btn" type="button" data-dock-toggle aria-expanded="false" aria-controls="dock-panel">
+      <span class="dock-spark" aria-hidden="true">&#10022;</span>Make it yours
+    </button>
+  </aside>
 
   <!-- Site behaviour, resolved the same way as the stylesheet above. -->
   <script>

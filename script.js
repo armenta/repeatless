@@ -13,6 +13,9 @@
  *   demo     hand|auto                             (absent = autoplay loop)
  *   faq      open FAQ items, 0-based, e.g. "0,3"
  *   menu     "1" while the mobile menu is open
+ *   theme    dark                                  (absent = light)
+ *   accent   pink|sky|orange|violet                (absent = yellow)
+ *   dock     "1" while the Make-it-yours panel is open
  *   name, email, task   contact-form drafts
  * Controls write params; fused.params.onChange -> draw() is the single path
  * that changes the page. Outside fused-render the same code keeps the state
@@ -44,6 +47,12 @@ const CONFIG = {
   const P = window.fused && window.fused.params ? window.fused.params : null;
   const IN_FUSED = !!P;
   const local = {};
+  // Outside fused-render the look is remembered per browser (best effort).
+  const KEEP = ["theme", "accent"];
+  if (!P) {
+    try { KEEP.forEach((k) => { const v = localStorage.getItem("rl_" + k); if (v) local[k] = v; }); }
+    catch (e) { /* storage blocked: the look just resets on reload */ }
+  }
   const read = (k) => {
     // In preview the URL is read-only: local clicks shadow it, never write it.
     const v = P && !(PREVIEW && k in local) ? P.get(k) : local[k];
@@ -57,6 +66,10 @@ const CONFIG = {
       catch (err) { console.warn("[repeatless] could not save", k, err); }
     } else {
       if (val === null) delete local[k]; else local[k] = val;
+      if (!P && KEEP.includes(k)) {
+        try { if (val === null) localStorage.removeItem("rl_" + k); else localStorage.setItem("rl_" + k, val); }
+        catch (e) { /* ignore */ }
+      }
       draw();
     }
   };
@@ -203,6 +216,47 @@ const CONFIG = {
     }));
   }
 
+  // ── Make it yours: theme + accent + panel <-> ?theme= ?accent= ?dock= ────
+  const root = document.documentElement;
+  const dock = document.querySelector("[data-dock]");
+  const ACCENTS = { yellow: "Yellow", pink: "Pink", sky: "Sky", orange: "Orange", violet: "Violet" };
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  let lookApplied = null;
+  function applyLook() {
+    const theme = read("theme") === "dark" ? "dark" : "light";
+    const accent = ACCENTS[read("accent")] ? read("accent") : "yellow";
+    const key = theme + "/" + accent;
+    if (key !== lookApplied) {
+      const changed = lookApplied !== null;
+      lookApplied = key;
+      if (changed && !reduce && !PREVIEW) {
+        root.classList.add("theming");
+        clearTimeout(applyLook.t);
+        applyLook.t = setTimeout(() => root.classList.remove("theming"), 700);
+      }
+      root.dataset.theme = theme;
+      root.dataset.accent = accent;
+      if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#11130e" : "#fbfbf5");
+    }
+    if (!dock) return;
+    dock.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme)));
+    dock.querySelectorAll("[data-accent-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.accentSet === accent)));
+    const note = dock.querySelector("[data-dock-note]");
+    if (note) note.textContent = (theme === "dark" ? "Dark" : "Light") + " \u00b7 " + ACCENTS[accent];
+    const open = read("dock") === "1";
+    const panel = dock.querySelector("[data-dock-panel]");
+    const btn = dock.querySelector("[data-dock-toggle]");
+    if (panel) panel.hidden = !open;
+    if (btn) btn.setAttribute("aria-expanded", String(open));
+  }
+  if (dock) {
+    dock.querySelector("[data-dock-toggle]").addEventListener("click", () => write("dock", read("dock") === "1" ? null : "1"));
+    dock.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => write("theme", b.dataset.themeSet === "dark" ? "dark" : null)));
+    dock.querySelectorAll("[data-accent-set]").forEach((b) => b.addEventListener("click", () => write("accent", b.dataset.accentSet === "yellow" ? null : b.dataset.accentSet)));
+    dock.querySelector("[data-dock-reset]").addEventListener("click", () => { write("theme", null); write("accent", null); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && read("dock") === "1") write("dock", null); });
+  }
+
   // ── FAQ <-> ?faq=0,3 ──────────────────────────────────────────────────
   const details = [...document.querySelectorAll(".qa details")];
   function applyFaq() {
@@ -272,6 +326,7 @@ const CONFIG = {
   // ── One render path ────────────────────────────────────────────────────
   let firstDraw = true;
   function draw() {
+    applyLook();
     applyMenu();
     applyDemo();
     applyFaq();
