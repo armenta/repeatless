@@ -455,3 +455,8 @@ html.is-preview .dock { display: none; }
 /* Pause button also stops the spinning wheel and the dock sparkle. */
 .orb::after, .dock-spark { animation-play-state: running; }
 html.anim-paused .orb::after, html.anim-paused .dock-spark { animation-play-state: paused !important; }
+
+/* Used for one frame when the pause control settles the demo, so that
+   entering or leaving the paused state never itself animates. */
+html.no-anim .flow li, html.no-anim .tick, html.no-anim .tick::after,
+html.no-anim .btn, html.no-anim .meter strong { transition: none !important; }

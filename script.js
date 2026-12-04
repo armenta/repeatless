@@ -211,6 +211,15 @@ const CONFIG = {
     });
     const pauseBtn = demo.querySelector("[data-pause]");
     let paused = false;
+    // Apply a class change without letting the CSS transitions animate it.
+    // Pausing must look like a freeze, not like a new animation starting.
+    const noTransition = (fn) => {
+      const root = document.documentElement;
+      root.classList.add("no-anim");
+      fn();
+      void root.offsetWidth; // force a reflow so the change lands un-transitioned
+      requestAnimationFrame(() => root.classList.remove("no-anim"));
+    };
     // loop = untouched autoplay: by hand, then with Repeatless, then again.
     const playHand = (loop) => {
       setMode("hand");
@@ -241,8 +250,9 @@ const CONFIG = {
         document.documentElement.classList.toggle("anim-paused", paused);
         pauseBtn.setAttribute("aria-pressed", String(paused));
         pauseBtn.textContent = paused ? "Play animation" : "Pause animation";
-        if (paused) { clear(); steps.forEach((s) => s.classList.add("done")); labelSteps(); }
-        else { demoApplied = undefined; applyDemo(); }
+        // Freeze exactly where it is: stop the timers, change nothing visible.
+        if (paused) { clear(); labelSteps(); }
+        else { demoApplied = undefined; noTransition(applyDemo); }
       });
     }
 
