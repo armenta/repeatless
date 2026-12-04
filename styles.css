@@ -453,4 +453,5 @@ html.is-preview .dock { display: none; }
 }
 
 /* Pause button also stops the spinning wheel and the dock sparkle. */
-.anim-paused .orb::after, .anim-paused .dock-spark { animation-play-state: paused; }
+.orb::after, .dock-spark { animation-play-state: running; }
+html.anim-paused .orb::after, html.anim-paused .dock-spark { animation-play-state: paused !important; }
