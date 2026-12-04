@@ -264,7 +264,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .ex-dots button::before {
   content: ""; width: 8px; height: 8px; border-radius: 999px;
-  background: var(--line-ui); transition: width .3s ease, background-color .3s ease;
+  background: var(--line-ui); transition: background-color .3s ease;
 }
 .ex-dots button:hover::before { background: var(--text); }
 .ex-dots button[aria-pressed="true"] { width: 34px; }
