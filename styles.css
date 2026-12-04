@@ -435,3 +435,19 @@ html.is-preview .dock { display: none; }
   html.theming *, html.theming *::before, html.theming *::after { transition: none !important; }
   .btn, .flow li, .tick { transition: none; }
 }
+
+/* ── Accessibility additions ─────────────────────────────────────────── */
+.req { color: inherit; opacity: .7; }
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: #c4281c; box-shadow: 0 0 0 3px rgba(196,40,28,.25); }
+.demo-pause {
+  display: block; margin: -6px 0 12px auto; padding: 6px 12px; min-height: 32px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 12px/1 var(--mono); cursor: pointer;
+}
+.demo-pause:hover { color: var(--text); border-color: var(--text); }
+.demo-pause[hidden] { display: none; }
+.nav a[aria-current="true"]:not(.btn) { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.btn, .toggle button, .dock-btn, .menu-btn { min-height: 44px; }
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; }
+  .toggle button[aria-pressed="true"], .swatches button[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

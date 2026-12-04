@@ -77,7 +77,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="site-header" data-header>
+  <header class="site-header" data-header role="banner">
     <div class="wrap bar">
       <a class="brand" href="#top" aria-label="Repeatless home">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -88,7 +88,7 @@
         <span class="wordmark">Repeatless<span class="tld">.co</span></span>
       </a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
-        <span class="sr">Menu</span><span class="burger" aria-hidden="true"></span>
+        <span class="sr">Main menu</span><span class="burger" aria-hidden="true"></span>
       </button>
       <nav id="site-nav" class="nav" aria-label="Primary">
         <a href="#who">Who it's for</a>
@@ -118,25 +118,27 @@
           <p class="fine">Free, 15 minutes, and you can walk away after it.</p>
         </div>
 
-        <figure class="demo" data-demo data-state="hand" aria-label="Example of a repeated task becoming automatic">
+        <figure class="demo" data-demo data-state="hand" aria-labelledby="demo-cap">
+          <figcaption id="demo-cap" class="sr">Example: an order-intake task done by hand, then run automatically by Repeatless. Use the buttons to switch views or pause the animation.</figcaption>
           <div class="orb" aria-hidden="true"></div>
           <div class="window">
             <div class="win-bar">
               <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="win-title">Order intake</span>
-              <span class="rec" data-rec>Recorded once</span>
+              <span class="rec" data-rec role="status">Recorded once</span>
             </div>
             <div class="toggle" role="group" aria-label="Show this workflow done by hand or by Repeatless">
               <button type="button" data-mode="hand" aria-pressed="true">By hand</button>
               <button type="button" data-mode="auto" aria-pressed="false">With Repeatless</button>
             </div>
-            <ol class="flow">
-              <li style="--i:0"><span class="tick" aria-hidden="true"></span>Open the new order email</li>
-              <li style="--i:1"><span class="tick" aria-hidden="true"></span>Copy name, items and total</li>
-              <li style="--i:2"><span class="tick" aria-hidden="true"></span>Paste a row into the sheet</li>
-              <li style="--i:3"><span class="tick" aria-hidden="true"></span>Send the "got it, thanks" reply</li>
+            <button type="button" class="demo-pause" data-pause aria-pressed="false">Pause animation</button>
+            <ol class="flow" role="list" aria-label="Order intake steps">
+              <li style="--i:0"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span>Open the new order email</li>
+              <li style="--i:1"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span>Copy name, items and total</li>
+              <li style="--i:2"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span>Paste a row into the sheet</li>
+              <li style="--i:3"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span>Send the "got it, thanks" reply</li>
             </ol>
-            <div class="meter">
+            <div class="meter" aria-live="off">
               <span class="meter-hand"><strong>6 min</strong> &times; 40 orders a week, by hand</span>
               <span class="meter-auto"><strong>0 min</strong> &middot; runs on its own, every order</span>
             </div>
@@ -153,7 +155,7 @@
           <h2 id="who-h">For people who wear every hat.</h2>
           <p class="sub">If you run the business <em>and</em> the back office, the back office usually wins. That's the work we take off your plate.</p>
         </div>
-        <ul class="who-grid">
+        <ul class="who-grid" role="list">
           <li class="who-card">
             <h3>Small-business owners</h3>
             <p>You sell, serve and do the books. The copy-paste between them is what eats your evenings.</p>
@@ -174,7 +176,7 @@
 
         <div class="repeats" aria-labelledby="repeats-h">
           <h3 id="repeats-h" class="repeats-h">Sound familiar?</h3>
-          <ul class="chips">
+          <ul class="chips" role="list">
             <li><span class="x" aria-hidden="true">&#x21bb;</span>Copying orders into a spreadsheet</li>
             <li><span class="x" aria-hidden="true">&#x21bb;</span>Chasing unpaid invoices</li>
             <li><span class="x" aria-hidden="true">&#x21bb;</span>Answering the same five emails</li>
@@ -197,12 +199,12 @@
         </div>
 
         <div class="offer-grid">
-          <article class="offer">
+          <article aria-labelledby="offer-0" class="offer">
             <p class="offer-tag">Step one</p>
-            <h3>Intro chat</h3>
-            <p class="price"><span class="amt">Free</span><span class="per">15 minutes</span></p>
+            <h3 id="offer-0">Intro chat</h3>
+            <p class="price"><span class="amt">Free</span> <span class="per">15 minutes</span></p>
             <p class="offer-body">Tell us what you keep repeating. We'll tell you honestly whether it's worth automating.</p>
-            <ul class="ticks">
+            <ul class="ticks" role="list">
               <li>Video call, no prep needed</li>
               <li>Bring one task that annoys you</li>
               <li>You decide if there's a next step</li>
@@ -210,13 +212,13 @@
             <a class="btn btn-outline" href="#contact" data-book>Book the chat</a>
           </article>
 
-          <article class="offer offer-featured">
+          <article aria-labelledby="offer-1" class="offer offer-featured">
             <p class="offer-tag">Most people start here</p>
-            <h3>AI Workflow Audit</h3>
+            <h3 id="offer-1">AI Workflow Audit</h3>
             <!-- PLACEHOLDER price: confirm before launch (HubSpoke goal: $125 to $150 per session). -->
-            <p class="price"><span class="amt" data-placeholder="audit-price">From $125</span><span class="per">per session &middot; 60&ndash;90 min &middot; playbook within a week</span></p>
+            <p class="price"><span class="amt" data-placeholder="audit-price">From $125</span> <span class="per">per session &middot; 60&ndash;90 min &middot; playbook within a week</span></p>
             <p class="offer-body">Share your screen and walk us through your week. We map your tools, pick the two or three automations that pay off fastest, and hand you a one-page Repeatless playbook.</p>
-            <ul class="ticks">
+            <ul class="ticks" role="list">
               <li>Screen-share walkthrough of your real work</li>
               <li>2&ndash;3 automations, each with an estimate of hours saved per week</li>
               <li>A one-page playbook you keep</li>
@@ -227,12 +229,12 @@
             <a class="btn btn-ink" href="#contact" data-book>Book an audit</a>
           </article>
 
-          <article class="offer">
+          <article aria-labelledby="offer-2" class="offer">
             <p class="offer-tag">When you're ready to build</p>
-            <h3>Custom builds &amp; integrations</h3>
-            <p class="price"><span class="amt amt-sm">Quoted per project</span><span class="per">fixed price agreed before work starts</span></p>
+            <h3 id="offer-2">Custom builds &amp; integrations</h3>
+            <p class="price"><span class="amt amt-sm">Quoted per project</span> <span class="per">fixed price agreed before work starts</span></p>
             <p class="offer-body">We build the software that removes the repeat: automations, small tools, and connections between the apps you already use.</p>
-            <ul class="ticks">
+            <ul class="ticks" role="list">
               <li>Automations between your existing apps</li>
               <li>CRM setup and data migrations</li>
               <li>AI on top of data you already have, like Salesforce</li>
@@ -252,7 +254,7 @@
           <p class="eyebrow eyebrow-ink">How it works</p>
           <h2 id="how-h">Three steps. Then it runs without you.</h2>
         </div>
-        <ol class="steps">
+        <ol class="steps" role="list">
           <li class="step">
             <span class="num" aria-hidden="true">1</span>
             <h3>Show us</h3>
@@ -282,7 +284,7 @@
           <p class="eyebrow">What you can count on</p>
           <h2 id="promises-h">Straight answers, no lock-in.</h2>
         </div>
-        <ul class="promise-list">
+        <ul class="promise-list" role="list">
           <li><strong>Price first.</strong> You get the price before any paid work starts.</li>
           <li><strong>Worth it or free.</strong> If the audit doesn't find 5 hours a week to win back, you don't pay for it.</li>
           <li><strong>You own what we build.</strong> It runs in your accounts, on your tools.</li>
@@ -343,36 +345,37 @@
           <p class="eyebrow eyebrow-dark"><span class="dot" aria-hidden="true"></span>Get started</p>
           <h2 id="cta-h">What do you keep doing <span class="hl">over and over?</span></h2>
           <p class="lede">Tell us in a sentence. We'll reply by email with a time for your free 15-minute chat.</p>
-          <ul class="cta-alt">
+          <ul class="cta-alt" role="list">
             <li><a class="link-yellow" href="#contact" data-book data-book-only>Book a time directly &rarr;</a></li>
           </ul>
         </div>
 
-        <form class="lead-form" action="https://formspree.io/f/mqpqroap" method="POST" data-form data-placeholder="form-endpoint">
+        <form class="lead-form" action="https://formspree.io/f/mqpqroap" method="POST" data-form data-placeholder="form-endpoint" aria-labelledby="cta-h">
           <div class="field">
-            <label for="f-name">Your name</label>
-            <input id="f-name" name="name" type="text" autocomplete="name" required />
+            <label for="f-name">Your name <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-required="true" />
           </div>
           <div class="field">
-            <label for="f-email">Email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" required />
+            <label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" />
           </div>
           <div class="field">
-            <label for="f-task">The task you're tired of repeating</label>
-            <textarea id="f-task" name="message" rows="4" placeholder="e.g. Every Monday I copy last week's orders into a spreadsheet and email it to my partner." required></textarea>
+            <label for="f-task">The task you're tired of repeating <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="f-task" name="message" rows="4" aria-required="true" aria-describedby="f-note" placeholder="e.g. Every Monday I copy last week's orders into a spreadsheet and email it to my partner." required></textarea>
           </div>
           <!-- spam trap: real people never fill this in -->
           <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
+          <p class="sr">Fields marked with an asterisk are required.</p>
           <input type="hidden" name="_subject" value="New Repeatless enquiry" />
           <button class="btn btn-yellow btn-block" type="submit">Send it over</button>
-          <p class="form-status" role="status" aria-live="polite" data-status></p>
-          <p class="form-note">We only use your email to reply. No newsletter unless you ask.</p>
+          <p class="form-status" id="f-status" role="status" aria-live="polite" aria-atomic="true" data-status tabindex="-1"></p>
+          <p class="form-note" id="f-note">We only use your email to reply. No newsletter unless you ask.</p>
         </form>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" role="contentinfo">
     <div class="wrap foot">
       <a class="brand brand-foot" href="#top" aria-label="Back to top">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -392,9 +395,9 @@
   </footer>
 
   <!-- Make it yours: a small, playful taste of software that bends to the person using it. -->
-  <aside class="dock" data-dock aria-label="Make this page yours">
-    <div class="dock-panel" id="dock-panel" data-dock-panel hidden>
-      <p class="dock-h">This page just rebuilt itself around you.</p>
+  <aside class="dock" data-dock aria-label="Page appearance">
+    <div class="dock-panel" id="dock-panel" data-dock-panel role="group" aria-labelledby="dock-h" hidden>
+      <p class="dock-h" id="dock-h">This page just rebuilt itself around you.</p>
       <p class="dock-p">One tap, a whole new look. Software built for how <em>you</em> work flips just as easily.</p>
       <p class="dock-label" id="dock-mode-l">Mode</p>
       <div class="toggle" role="group" aria-labelledby="dock-mode-l">
@@ -410,8 +413,8 @@
         <button type="button" data-accent-set="violet" style="--swatch:#b69cff" aria-label="Violet" aria-pressed="false"></button>
       </div>
       <div class="dock-foot">
-        <span data-dock-note aria-live="polite">Light &middot; Yellow</span>
-        <button type="button" class="dock-reset" data-dock-reset>Reset</button>
+        <span data-dock-note role="status" aria-live="polite">Light &middot; Yellow</span>
+        <button type="button" class="dock-reset" data-dock-reset aria-label="Reset theme and accent to defaults">Reset</button>
       </div>
     </div>
     <button class="dock-btn" type="button" data-dock-toggle aria-expanded="false" aria-controls="dock-panel">

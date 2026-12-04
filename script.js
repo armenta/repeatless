@@ -91,6 +91,15 @@ const CONFIG = {
     }
   });
 
+  document.querySelectorAll('a[target="_blank"]').forEach((a) => {
+    if (!a.querySelector(".sr")) {
+      const n = document.createElement("span");
+      n.className = "sr";
+      n.textContent = " (opens in a new tab)";
+      a.appendChild(n);
+    }
+  });
+
   // ── Sections: which one is in view <-> ?section= ─────────────────────────
   const SECTION_IDS = ["top", "who", "offers", "how", "promises", "faq", "contact"];
   const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean);
@@ -115,7 +124,14 @@ const CONFIG = {
   }
 
   let sectionApplied; // last ?section= value draw() acted on
+  function markCurrent(id) {
+    document.querySelectorAll('.nav a[href^="#"], .foot-nav a[href^="#"]').forEach((a) => {
+      if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }
   function applySection(smooth) {
+    markCurrent(normSection(read("section")));
     const want = normSection(read("section"));
     if (want === sectionApplied) return;
     sectionApplied = want;
@@ -162,10 +178,10 @@ const CONFIG = {
     menuBtn.setAttribute("aria-expanded", String(open));
   }
   if (menuBtn && nav) {
-    const close = () => write("menu", null);
+    const close = (refocus) => { write("menu", null); if (refocus === true) menuBtn.focus(); };
     menuBtn.addEventListener("click", () => write("menu", read("menu") === "1" ? null : "1"));
     nav.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && read("menu") === "1") close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && read("menu") === "1") close(true); });
   }
 
   // ── Footer year ────────────────────────────────────────────────────────
@@ -187,12 +203,19 @@ const CONFIG = {
       buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
       if (rec) rec.textContent = mode === "auto" ? "Runs itself" : "Recorded once";
       steps.forEach((s) => s.classList.toggle("done", mode === "auto"));
+      labelSteps();
     };
+    const labelSteps = () => steps.forEach((s) => {
+      const l = s.querySelector("[data-done-label]");
+      if (l) l.textContent = s.classList.contains("done") ? "Done: " : "To do: ";
+    });
+    const pauseBtn = demo.querySelector("[data-pause]");
+    let paused = false;
     // loop = untouched autoplay: by hand, then with Repeatless, then again.
     const playHand = (loop) => {
       setMode("hand");
       if (reduce) return;
-      steps.forEach((s, i) => timers.push(setTimeout(() => s.classList.add("done"), 700 + i * 750)));
+      steps.forEach((s, i) => timers.push(setTimeout(() => { s.classList.add("done"); labelSteps(); }, 700 + i * 750)));
       if (loop) timers.push(setTimeout(() => { setMode("auto"); timers.push(setTimeout(() => playHand(true), 4200)); }, 700 + steps.length * 750 + 900));
     };
 
@@ -202,12 +225,25 @@ const CONFIG = {
       const want = raw === "hand" || raw === "auto" ? raw : null;
       if (want === demoApplied) return;
       demoApplied = want;
+      if (paused) return;
       if (PREVIEW) { setMode(want || "auto"); return; }
       if (want === "auto") setMode("auto");
       else if (want === "hand") playHand(false);
       else if (reduce) setMode("auto");
       else playHand(true);
     };
+
+    // WCAG 2.2.2: autoplay that runs past 5 s needs a pause control.
+    if (pauseBtn) {
+      if (reduce) pauseBtn.hidden = true;
+      pauseBtn.addEventListener("click", () => {
+        paused = !paused;
+        pauseBtn.setAttribute("aria-pressed", String(paused));
+        pauseBtn.textContent = paused ? "Play animation" : "Pause animation";
+        if (paused) { clear(); steps.forEach((s) => s.classList.add("done")); labelSteps(); }
+        else { demoApplied = undefined; applyDemo(); }
+      });
+    }
 
     buttons.forEach((b) => b.addEventListener("click", () => {
       const mode = b.dataset.mode;
@@ -254,7 +290,12 @@ const CONFIG = {
     dock.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => write("theme", b.dataset.themeSet === "dark" ? "dark" : null)));
     dock.querySelectorAll("[data-accent-set]").forEach((b) => b.addEventListener("click", () => write("accent", b.dataset.accentSet === "yellow" ? null : b.dataset.accentSet)));
     dock.querySelector("[data-dock-reset]").addEventListener("click", () => { write("theme", null); write("accent", null); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && read("dock") === "1") write("dock", null); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && read("dock") === "1") {
+        write("dock", null);
+        dock.querySelector("[data-dock-toggle]").focus();
+      }
+    });
   }
 
   // ── FAQ <-> ?faq=0,3 ──────────────────────────────────────────────────
@@ -292,10 +333,23 @@ const CONFIG = {
     }
 
     const status = form.querySelector("[data-status]");
-    const say = (msg, cls) => { status.textContent = msg; status.className = "form-status " + (cls || ""); };
+    const say = (msg, cls) => {
+      status.textContent = msg;
+      status.className = "form-status " + (cls || "");
+      status.setAttribute("role", cls === "err" ? "alert" : "status");
+    };
+    Object.values(fields).forEach((el) => el && el.addEventListener("input", () => el.removeAttribute("aria-invalid")));
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!form.reportValidity()) return;
+      Object.values(fields).forEach((el) => el && el.removeAttribute("aria-invalid"));
+      if (!form.checkValidity()) {
+        const bad = Object.values(fields).filter((el) => el && !el.checkValidity());
+        bad.forEach((el) => el.setAttribute("aria-invalid", "true"));
+        say("Please fix " + (bad.length === 1 ? "the highlighted field" : "the highlighted fields") + " and try again.", "err");
+        form.reportValidity();
+        if (bad[0]) bad[0].focus();
+        return;
+      }
       const endpoint = form.getAttribute("action") || "";
       if (!endpoint || endpoint.includes("YOUR_FORM_ID")) {
         say("This form isn't connected yet. Please try again later.", "err");
