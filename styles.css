@@ -19,6 +19,7 @@
   --card: #ffffff;          /* cards, form, demo window */
   --line: #deded0;
   --line-strong: rgba(21,23,15,.35);
+  --line-ui: #80836f;       /* 3:1+ on card/page/alt band — interactive boundaries */
   --text: #15170f;
   --muted: #565a4e;
   --green-text: #0b7a22;    /* AA on the light surfaces */
@@ -48,6 +49,7 @@ html[data-theme="dark"] {
   --card: #1c1f17;
   --line: #2c3025;
   --line-strong: rgba(244,245,236,.35);
+  --line-ui: #747a68;
   --text: #f4f5ec;
   --muted: #b4b8a8;
   --green-text: #4ade6a;
@@ -113,7 +115,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .btn-block { width: 100%; }
 .btn-yellow { background: var(--yellow); color: var(--ink); box-shadow: 0 0 0 0 rgba(255,255,0,.0); }
 .btn-yellow:hover { box-shadow: 0 6px 24px color-mix(in srgb, var(--yellow) 32%, transparent); }
-.btn-ghost { color: var(--text); border-color: var(--line-strong); }
+.btn-ghost { color: var(--text); border-color: var(--line-ui); }
 .btn-ghost:hover { border-color: var(--text); }
 .btn-ink { background: var(--ink); color: var(--yellow); }
 .btn-outline { color: var(--text); border-color: var(--text); background: transparent; }
@@ -149,7 +151,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 860px) {
   .menu-btn {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-strong);
+    width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-ui);
     background: transparent; color: var(--text); cursor: pointer;
   }
   .burger, .burger::before, .burger::after {
@@ -230,7 +232,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   transition: background-color .35s ease, border-color .35s ease, opacity .35s ease;
 }
 .tick {
-  width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--line);
+  width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--line-ui);
   display: grid; place-items: center; transition: background-color .3s ease, border-color .3s ease;
 }
 .tick::after { content: ""; width: 9px; height: 5px; border: solid var(--ink); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
@@ -357,7 +359,7 @@ section { scroll-margin-top: 72px; }
 .field label { font-weight: 700; font-size: 15px; }
 .field input, .field textarea {
   font: 500 16px/1.4 var(--font); color: var(--text); background: var(--card);
-  border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%;
+  border: 1.5px solid var(--line-ui); border-radius: 12px; padding: 12px 14px; width: 100%;
 }
 .field textarea { resize: vertical; min-height: 110px; }
 .field input:focus, .field textarea:focus { outline: none; border-color: var(--text); box-shadow: 0 0 0 4px rgba(0,255,0,.35); }
@@ -401,7 +403,7 @@ html.is-preview .dock { display: none; }
 .swatches { display: flex; gap: 10px; margin-top: 10px; }
 .swatches button {
   width: 36px; height: 36px; border-radius: 50%; cursor: pointer; padding: 0;
-  border: 2px solid var(--line-strong); background: var(--swatch);
+  border: 2px solid var(--line-ui); background: var(--swatch);
 }
 .swatches button[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--text); }
 .dock-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted); }
@@ -441,7 +443,7 @@ html.is-preview .dock { display: none; }
 .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: #c4281c; box-shadow: 0 0 0 3px rgba(196,40,28,.25); }
 .demo-pause {
   display: block; margin: -6px 0 12px auto; padding: 6px 12px; min-height: 32px; border-radius: 999px;
-  border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 12px/1 var(--mono); cursor: pointer;
+  border: 1px solid var(--line-ui); background: transparent; color: var(--muted); font: 600 12px/1 var(--mono); cursor: pointer;
 }
 .demo-pause:hover { color: var(--text); border-color: var(--text); }
 .demo-pause[hidden] { display: none; }
