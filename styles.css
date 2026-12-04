@@ -462,3 +462,14 @@ html.anim-paused .orb::after, html.anim-paused .dock-spark { animation-play-stat
    entering or leaving the paused state never itself animates. */
 html.no-anim .flow li, html.no-anim .tick, html.no-anim .tick::after,
 html.no-anim .btn, html.no-anim .meter strong { transition: none !important; }
+
+/* Accessibility statement */
+.a11y { padding: 64px 0; background: var(--bg-2); }
+.a11y-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; align-items: start; }
+.a11y-body > * + * { margin-top: 16px; }
+.a11y-list { display: grid; gap: 10px; padding-left: 0; }
+.a11y-list li { padding-left: 22px; position: relative; }
+.a11y-list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 50%; background: var(--green-text); }
+.a11y-body a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.a11y-date { font-size: 14px; color: var(--muted); }
+@media (max-width: 860px) { .a11y-grid { grid-template-columns: 1fr; gap: 20px; } }

@@ -9,7 +9,7 @@
  * Copied from ~/Documents/repeatless/site/script.js. Inside fused-render every
  * piece of view state lives in the page URL through fused.params, so a copied
  * link reopens the page exactly as it was:
- *   section  who|offers|how|promises|faq|contact   (absent = top of page)
+ *   section  who|offers|how|promises|faq|contact|accessibility   (absent = top of page)
  *   demo     hand|auto                             (absent = autoplay loop)
  *   faq      open FAQ items, 0-based, e.g. "0,3"
  *   menu     "1" while the mobile menu is open
@@ -101,7 +101,7 @@ const CONFIG = {
   });
 
   // ── Sections: which one is in view <-> ?section= ─────────────────────────
-  const SECTION_IDS = ["top", "who", "offers", "how", "promises", "faq", "contact"];
+  const SECTION_IDS = ["top", "who", "offers", "how", "promises", "faq", "contact", "accessibility"];
   const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean);
   const header = document.querySelector("[data-header]");
   const normSection = (v) => (v && SECTION_IDS.includes(v) ? v : "top");
