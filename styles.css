@@ -249,6 +249,32 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .demo[data-state="auto"] .meter-auto { display: inline; }
 .demo[data-state="auto"] .meter strong { color: var(--green); }
 
+/* Per-step "who does it now" tag: only once Repeatless runs the task. */
+.step { display: grid; gap: 2px; min-width: 0; }
+.via { display: none; font: 600 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--green-text); }
+.demo[data-state="auto"] .via { display: block; }
+
+/* Example switcher under the meter. */
+.ex-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.ex-label { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ex-dots { display: inline-flex; gap: 2px; }
+.ex-dots button {
+  width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  display: grid; place-items: center; border-radius: 999px;
+}
+.ex-dots button::before {
+  content: ""; width: 8px; height: 8px; border-radius: 999px;
+  background: var(--line-ui); transition: width .3s ease, background-color .3s ease;
+}
+.ex-dots button:hover::before { background: var(--text); }
+.ex-dots button[aria-pressed="true"] { width: 34px; }
+.ex-dots button[aria-pressed="true"]::before { width: 22px; background: var(--text); }
+@media (forced-colors: active) {
+  .ex-dots button::before { background: ButtonText; }
+  .ex-dots button[aria-pressed="true"]::before { background: Highlight; }
+}
+html.no-anim .ex-dots button::before { transition: none !important; }
+
 /* ---------- Section scaffolding ---------- */
 section { scroll-margin-top: 72px; }
 .sec-head { max-width: 720px; margin-bottom: clamp(32px, 4vw, 56px); }

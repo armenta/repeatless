@@ -132,15 +132,19 @@
               <button type="button" data-mode="auto" aria-pressed="false">With Repeatless</button>
             </div>
             <button type="button" class="demo-pause" data-pause aria-pressed="false">Pause animation</button>
-            <ol class="flow" role="list" aria-label="Order intake steps">
-              <li style="--i:0"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span>Open the new order email</li>
-              <li style="--i:1"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span>Copy name, items and total</li>
-              <li style="--i:2"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span>Paste a row into the sheet</li>
-              <li style="--i:3"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span>Send the "got it, thanks" reply</li>
+            <ol class="flow" role="list" aria-label="Order intake steps" data-flow>
+              <li style="--i:0"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span><span class="step"><span class="via">Your inbox</span><span>Open the new order email</span></span></li>
+              <li style="--i:1"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span><span class="step"><span class="via">AI step</span><span>Copy name, items and total</span></span></li>
+              <li style="--i:2"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span><span class="step"><span class="via">Your spreadsheet</span><span>Paste a row into the sheet</span></span></li>
+              <li style="--i:3"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span><span class="step"><span class="via">Your inbox</span><span>Send the "got it, thanks" reply</span></span></li>
             </ol>
             <div class="meter" aria-live="off">
-              <span class="meter-hand"><strong>6 min</strong> &times; 40 orders a week, by hand</span>
-              <span class="meter-auto"><strong>0 min</strong> &middot; runs on its own, every order</span>
+              <span class="meter-hand" data-meter-hand><strong>6 min</strong> &times; 40 orders a week, by hand</span>
+              <span class="meter-auto" data-meter-auto><strong>0 min</strong> &middot; runs on its own, every order</span>
+            </div>
+            <div class="ex-pager" role="group" aria-label="More examples" data-ex-pager>
+              <span class="ex-label" aria-hidden="true">Example <span data-ex-num>1</span> of <span data-ex-total>3</span></span>
+              <span class="ex-dots"></span>
             </div>
           </div>
         </figure>

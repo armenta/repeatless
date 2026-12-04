@@ -11,6 +11,7 @@
  * link reopens the page exactly as it was:
  *   section  who|offers|how|promises|faq|contact|accessibility   (absent = top of page)
  *   demo     hand|auto                             (absent = autoplay loop)
+ *   ex       orders|invoices|clients               (absent = cycle through all)
  *   faq      open FAQ items, 0-based, e.g. "0,3"
  *   menu     "1" while the mobile menu is open
  *   theme    dark                                  (absent = light)
@@ -188,13 +189,96 @@ const CONFIG = {
   document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = String(new Date().getFullYear()); });
 
   // ── Hero demo: the same four steps, by hand vs. with Repeatless <-> ?demo= ─
+  // Examples the demo cycles through. Each needs exactly four steps; "via" is
+  // what does the step once Repeatless runs it. The first one matches the
+  // markup in index.html (what shows before the script runs).
+  const EXAMPLES = [
+    {
+      id: "orders", title: "Order intake",
+      steps: [
+        ["Open the new order email", "Your inbox"],
+        ["Copy name, items and total", "AI step"],
+        ["Paste a row into the sheet", "Your spreadsheet"],
+        ['Send the "got it, thanks" reply', "Your inbox"],
+      ],
+      hand: "<strong>6 min</strong> &times; 40 orders a week, by hand",
+      auto: "<strong>0 min</strong> &middot; runs on its own, every order",
+    },
+    {
+      id: "invoices", title: "Invoice follow-up",
+      steps: [
+        ["Find the invoices past their due date", "Your accounting app"],
+        ["Look up who to remind", "Your contacts"],
+        ["Write a friendly nudge for each one", "AI step"],
+        ["Note when to check again", "Your calendar"],
+      ],
+      hand: "<strong>45 min</strong> every Friday, by hand",
+      auto: "<strong>0 min</strong> &middot; reminders go out on schedule",
+    },
+    {
+      id: "clients", title: "New client setup",
+      steps: [
+        ["Copy details from the booking form", "Your booking app"],
+        ["Add the client to your contacts", "Your CRM"],
+        ["Make their shared folder", "Your files"],
+        ["Send the welcome email and next steps", "Your inbox"],
+      ],
+      hand: "<strong>25 min</strong> for every new client, by hand",
+      auto: "<strong>0 min</strong> &middot; set up before your first call",
+    },
+  ];
+  const exById = (id) => EXAMPLES.find((x) => x.id === id) || null;
+
   const demo = document.querySelector("[data-demo]");
   let applyDemo = () => {};
   if (demo) {
     const steps = [...demo.querySelectorAll(".flow li")];
     const buttons = [...demo.querySelectorAll("[data-mode]")];
     const rec = demo.querySelector("[data-rec]");
+    const flow = demo.querySelector("[data-flow]");
+    const titleEl = demo.querySelector(".win-title");
+    const cap = demo.querySelector("#demo-cap");
+    const meterHand = demo.querySelector("[data-meter-hand]");
+    const meterAuto = demo.querySelector("[data-meter-auto]");
+    const dotsWrap = demo.querySelector(".ex-dots");
+    const exNum = demo.querySelector("[data-ex-num]");
+    const exTotal = demo.querySelector("[data-ex-total]");
     let timers = [];
+    let current = EXAMPLES[0];
+
+    // One dot per example; clicking pins that example in ?ex=.
+    const dots = EXAMPLES.map((x) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", "Show " + x.title);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        if (read("ex") === x.id) { if (read("demo") !== "auto") playHand(false); }
+        else write("ex", x.id);
+      });
+      if (dotsWrap) dotsWrap.appendChild(b);
+      return b;
+    });
+    if (exTotal) exTotal.textContent = String(EXAMPLES.length);
+
+    const showExample = (x) => {
+      current = x;
+      if (titleEl) titleEl.textContent = x.title;
+      if (flow) flow.setAttribute("aria-label", x.title + " steps");
+      if (cap) cap.textContent = "Example: a " + x.title.toLowerCase() + " task done by hand, then run automatically by Repeatless. Use the buttons to switch views, pick another example, or pause the animation.";
+      steps.forEach((li, i) => {
+        const [text, via] = x.steps[i] || ["", ""];
+        const spans = li.querySelectorAll(".step > span");
+        if (spans[0]) spans[0].textContent = via;
+        if (spans[1]) spans[1].textContent = text;
+      });
+      if (meterHand) meterHand.innerHTML = x.hand;
+      if (meterAuto) meterAuto.innerHTML = x.auto;
+      const n = EXAMPLES.indexOf(x);
+      if (exNum) exNum.textContent = String(n + 1);
+      dots.forEach((d, i) => d.setAttribute("aria-pressed", String(i === n)));
+    };
+    showExample(current);
 
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
     const setMode = (mode) => {
@@ -222,20 +306,30 @@ const CONFIG = {
       requestAnimationFrame(() => root.classList.remove("no-anim"));
     };
     // loop = untouched autoplay: by hand, then with Repeatless, then again.
+    // With no ?ex= pinned, each lap moves on to the next example.
     const playHand = (loop) => {
       setMode("hand");
       if (reduce) return;
       steps.forEach((s, i) => timers.push(setTimeout(() => { s.classList.add("done"); labelSteps(); }, 700 + i * 750)));
-      if (loop) timers.push(setTimeout(() => { setMode("auto"); timers.push(setTimeout(() => playHand(true), 4200)); }, 700 + steps.length * 750 + 900));
+      if (loop) timers.push(setTimeout(() => {
+        setMode("auto");
+        timers.push(setTimeout(() => {
+          if (!exById(read("ex"))) showExample(EXAMPLES[(EXAMPLES.indexOf(current) + 1) % EXAMPLES.length]);
+          playHand(true);
+        }, 4200));
+      }, 700 + steps.length * 750 + 900));
     };
 
-    let demoApplied; // last ?demo= value draw() acted on
+    let demoApplied; // last ?demo= + ?ex= the view acted on
     applyDemo = () => {
       const raw = read("demo");
       const want = raw === "hand" || raw === "auto" ? raw : null;
-      if (want === demoApplied) return;
-      demoApplied = want;
+      const pinned = exById(read("ex"));
+      const key = (want || "") + "|" + (pinned ? pinned.id : "");
+      if (key === demoApplied) return;
+      demoApplied = key;
       if (paused) return;
+      if (pinned) showExample(pinned);
       if (PREVIEW) { setMode(want || "auto"); return; }
       if (want === "auto") setMode("auto");
       else if (want === "hand") playHand(false);
