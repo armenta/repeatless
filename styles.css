@@ -482,3 +482,5 @@ html.no-anim .btn, html.no-anim .meter strong { transition: none !important; }
   .dock { position: static; padding: 0 16px 16px; }
   .dock-panel { max-height: none; overflow: visible; }
 }
+
+.a11y-lead { font-size: 19px; line-height: 1.5; font-weight: 600; }
