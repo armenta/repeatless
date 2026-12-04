@@ -473,3 +473,12 @@ html.no-anim .btn, html.no-anim .meter strong { transition: none !important; }
 .a11y-body a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .a11y-date { font-size: 14px; color: var(--muted); }
 @media (max-width: 860px) { .a11y-grid { grid-template-columns: 1fr; gap: 20px; } }
+
+/* Reflow (WCAG 1.4.10): the dock panel never outgrows the viewport and scrolls
+   inside itself; on very short viewports (400% zoom) the dock stops floating
+   over content and sits after the footer instead. */
+.dock-panel { max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 320px) {
+  .dock { position: static; padding: 0 16px 16px; }
+  .dock-panel { max-height: none; overflow: visible; }
+}
