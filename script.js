@@ -211,6 +211,7 @@ const CONFIG = {
     });
     const pauseBtn = demo.querySelector("[data-pause]");
     let paused = false;
+    let frozen = []; // CSS transitions held mid-flight while paused
     // Apply a class change without letting the CSS transitions animate it.
     // Pausing must look like a freeze, not like a new animation starting.
     const noTransition = (fn) => {
@@ -250,9 +251,22 @@ const CONFIG = {
         document.documentElement.classList.toggle("anim-paused", paused);
         pauseBtn.setAttribute("aria-pressed", String(paused));
         pauseBtn.textContent = paused ? "Play animation" : "Pause animation";
-        // Freeze exactly where it is: stop the timers, change nothing visible.
-        if (paused) { clear(); labelSteps(); }
-        else { demoApplied = undefined; noTransition(applyDemo); }
+        // Freeze exactly where it is: stop the timers AND hold any CSS
+        // transition that is mid-flight (tick/row fades), so nothing keeps
+        // moving after the click. The wheel is held by the anim-paused class.
+        if (paused) {
+          clear();
+          labelSteps();
+          frozen = demo.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
+          frozen.forEach((a) => a.pause());
+        } else {
+          noTransition(() => {
+            frozen.forEach((a) => { try { a.finish(); } catch (e) { /* already cancelled */ } });
+            frozen = [];
+            demoApplied = undefined;
+            applyDemo();
+          });
+        }
       });
     }
 
