@@ -238,6 +238,7 @@ const CONFIG = {
       if (reduce) pauseBtn.hidden = true;
       pauseBtn.addEventListener("click", () => {
         paused = !paused;
+        document.documentElement.classList.toggle("anim-paused", paused);
         pauseBtn.setAttribute("aria-pressed", String(paused));
         pauseBtn.textContent = paused ? "Play animation" : "Pause animation";
         if (paused) { clear(); steps.forEach((s) => s.classList.add("done")); labelSteps(); }

@@ -451,3 +451,6 @@ html.is-preview .dock { display: none; }
   :focus-visible { outline: 3px solid Highlight; }
   .toggle button[aria-pressed="true"], .swatches button[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
+
+/* Pause button also stops the spinning wheel and the dock sparkle. */
+.anim-paused .orb::after, .anim-paused .dock-spark { animation-play-state: paused; }
