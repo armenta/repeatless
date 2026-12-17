@@ -158,7 +158,7 @@
 
   <header class="site-header" data-header role="banner">
     <div class="wrap bar">
-      <a class="brand" href="#top" aria-label="Repeatless home">
+      <a class="brand" href="#top" aria-label="Repeatless.co home">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
           <circle cx="20" cy="20" r="16.5" fill="none" stroke="#ffff00" stroke-width="6" />
           <circle cx="20" cy="20" r="10" fill="none" stroke="#00ff00" stroke-width="4.5" />
@@ -210,7 +210,7 @@
               <button type="button" data-mode="hand" aria-pressed="true">By hand</button>
               <button type="button" data-mode="auto" aria-pressed="false">With Repeatless</button>
             </div>
-            <button type="button" class="demo-pause" data-pause aria-pressed="false">Pause animation</button>
+            <button type="button" class="demo-pause" data-pause>Pause animation</button>
             <ol class="flow" role="list" aria-label="Order intake steps" data-flow>
               <li style="--i:0"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span><span class="step"><span class="via">Your inbox</span><span>Open the new order email</span></span></li>
               <li style="--i:1"><span class="tick" aria-hidden="true"></span><span class="sr" data-done-label></span><span class="step"><span class="via">AI step</span><span>Copy name, items and total</span></span></li>
@@ -434,6 +434,7 @@
         </div>
 
         <form class="lead-form" action="https://formspree.io/f/mqpqroap" method="POST" data-form data-placeholder="form-endpoint" aria-labelledby="cta-h">
+          <p class="sr">Fields marked with an asterisk are required.</p>
           <div class="field">
             <label for="f-name">Your name <span class="req" aria-hidden="true">*</span></label>
             <input id="f-name" name="name" type="text" autocomplete="name" required aria-required="true" />
@@ -448,7 +449,10 @@
           </div>
           <!-- spam trap: real people never fill this in -->
           <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
-          <p class="sr">Fields marked with an asterisk are required.</p>
+          <div class="consent">
+            <input id="f-consent" name="consent" type="checkbox" value="agreed" required />
+            <label for="f-consent">I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>, and to Repeatless using these details to reply to me. <span class="req" aria-hidden="true">*</span></label>
+          </div>
           <input type="hidden" name="_subject" value="New Repeatless enquiry" />
           <button class="btn btn-yellow btn-block" type="submit">Send it over</button>
           <p class="form-status" id="f-status" role="status" aria-live="polite" aria-atomic="true" data-status tabindex="-1"></p>
@@ -467,13 +471,104 @@
           <p class="a11y-lead">Automation should make work easier for everyone, so we try to make this site easy for everyone to use.</p>
           <ul role="list" class="a11y-list">
             <li>You can use the whole page with just a keyboard.</li>
-            <li>It works with screen readers.</li>
+            <li>It's built to work with screen readers.</li>
             <li>Text is easy to read, in light or dark mode.</li>
             <li>It fits small screens and large text without side-scrolling.</li>
             <li>The moving demo has a pause button, and it stays still if your device is set to reduce motion.</li>
           </ul>
           <p>We're always improving this, and we haven't had an outside review yet. If something is hard to use, or you'd like this information another way, <a href="#contact">tell us through the contact form</a>. We'll fix it or find another way to help, and we aim to reply within 5 business days.</p>
-          <p class="a11y-date">We follow the WCAG 2.2 AA guidelines as our goal. Last reviewed <span data-year>2026</span>.</p>
+          <p class="a11y-date">We follow the WCAG 2.2 AA guidelines as our goal. Last reviewed December 2026.</p>
+        </div>
+      </div>
+    </section>
+    <!-- LEGAL: privacy, terms, refunds, cookies ------------------------------ -->
+    <section class="legal" id="legal" aria-labelledby="legal-h">
+      <div class="wrap a11y-grid">
+        <div class="sec-head">
+          <p class="eyebrow">Legal</p>
+          <h2 id="legal-h">The fine print, in plain words.</h2>
+          <p class="sub">Effective December 17, 2026.</p>
+        </div>
+        <div class="legal-list">
+
+          <details id="privacy">
+            <summary>Privacy Policy</summary>
+            <div class="legal-body">
+              <p>Repeatless is a sole proprietorship based in New York. This policy covers repeatless.co and the services we provide.</p>
+              <h3>What we collect</h3>
+              <ul>
+                <li><strong>Contact form:</strong> your name, your email address, your message and your agreement to these terms.</li>
+                <li><strong>Calls and projects:</strong> what you tell or show us, including anything visible while you share your screen, and any access you give us to your accounts. We don't record a call without asking you first.</li>
+                <li><strong>Server logs:</strong> our host, GitHub Pages, logs visitors' IP addresses for security.</li>
+              </ul>
+              <p>We don't use analytics, advertising or tracking tools, and we don't buy data about you.</p>
+              <h3>How we use it</h3>
+              <p>To reply to you, schedule calls, do the work you hire us for, handle payments and refunds, keep the site secure and meet legal duties. We don't send marketing email unless you ask for it.</p>
+              <h3>Who else handles it</h3>
+              <p><a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener">Formspree</a> delivers the contact form to us, and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub</a> hosts the site. We also rely on email, video-call and payment providers. If your project uses an AI service or another outside tool, we tell you which one before your data goes into it. We may disclose information if the law requires it. We don't sell your personal information or share it for targeted advertising.</p>
+              <h3>How long we keep it</h3>
+              <p>Enquiries that don't become projects: up to 2 years after our last contact. Project and payment records: as long as tax and legal rules require. You can ask us to delete your information sooner.</p>
+              <h3>Your choices and rights</h3>
+              <p>You can ask to see, correct, delete or get a copy of your information, or withdraw your consent. <a href="#contact">Send the request through the contact form</a>. We may need to confirm it's you, and we aim to answer within 30 days. Depending on where you live, you may also be able to complain to a privacy regulator.</p>
+              <h3>Security, children and changes</h3>
+              <p>We take reasonable steps to protect your information, but no system is perfectly secure. Information is processed in the United States. This site is for businesses and adults, and we don't knowingly collect information from children under 13. Because we don't track you, a browser's Do Not Track signal changes nothing. If this policy changes, we update it here with a new date.</p>
+            </div>
+          </details>
+
+          <details id="terms">
+            <summary>Terms and Conditions</summary>
+            <div class="legal-body">
+              <p>These terms are between you and Repeatless, a sole proprietorship in New York. By using this site or hiring us, you agree to them. A written quote or agreement for your project comes first if it says something different.</p>
+              <h3>Services and pricing</h3>
+              <p>We offer a free intro chat, paid workflow audits and custom builds. Prices on this site are starting points. The price, scope and payment schedule are agreed in writing before any paid work begins.</p>
+              <h3>Your part</h3>
+              <p>You confirm that you're allowed to share the information and grant the access you give us. Keep backups of important data, test what we deliver before relying on it, and check anything an automation or AI step sends or changes where a mistake would matter.</p>
+              <h3>Ownership and confidentiality</h3>
+              <p>Once paid for, the work we build specifically for you is yours. General know-how and reusable components stay ours, and you may use them as part of your build. Third-party tools stay under their own terms and fees. We keep your business information confidential.</p>
+              <h3>No guarantee of results</h3>
+              <p>Time savings are estimates. Apart from the audit guarantee and the fixes described in the Refund Policy, the site and services are provided "as is", without warranties, as far as the law allows. We aren't responsible for outages or changes in tools run by others.</p>
+              <h3>Limit of liability</h3>
+              <p>As far as the law allows, we aren't liable for lost profits, lost data or indirect damages, and our total liability is limited to what you paid us in the 12 months before the claim. Nothing here limits rights that can't legally be limited.</p>
+              <h3>Law and disputes</h3>
+              <p>New York law applies. Please contact us first so we can try to fix the problem. Disputes that we can't settle go to the state or federal courts in New York, unless the law where you live gives you another right.</p>
+              <h3>Changes</h3>
+              <p>We may update these terms. The version in effect when you agree to a piece of work applies to that work.</p>
+            </div>
+          </details>
+
+          <details id="refunds">
+            <summary>Refund Policy</summary>
+            <div class="legal-body">
+              <h3>Intro chat</h3>
+              <p>It's free, so there's nothing to refund.</p>
+              <h3>Workflow Audit</h3>
+              <ul>
+                <li>Cancel at least 24 hours before your session for a full refund. If you cancel later than that or miss the session, you get one free reschedule instead of a refund.</li>
+                <li>If we cancel, you get a full refund.</li>
+                <li>If your playbook doesn't identify automations we estimate will save at least 5 hours a week in total, the audit is free and we refund what you paid.</li>
+              </ul>
+              <h3>Custom builds</h3>
+              <ul>
+                <li>Your deposit is fully refundable until work starts.</li>
+                <li>If you cancel after work starts, you pay only for the work already done and we refund the rest.</li>
+                <li>We fix bugs free for 30 days after delivery. This doesn't cover new features or changes made by other people or tools.</li>
+              </ul>
+              <h3>How to ask</h3>
+              <p><a href="#contact">Send us a message through the contact form</a>. Approved refunds go back to your original payment method within 10 business days.</p>
+            </div>
+          </details>
+
+          <details id="cookies">
+            <summary>Cookie Policy</summary>
+            <div class="legal-body">
+              <p>This site sets <strong>no cookies</strong> and runs no analytics or advertising trackers, so there's no cookie banner to click through.</p>
+              <h3>Browser storage</h3>
+              <p>If you change the theme or accent colour with "Make it yours", your browser remembers the choice in local storage (<code>rl_theme</code> and <code>rl_accent</code>). It stays on your device, isn't sent to us and only exists to do what you asked. Press Reset or clear your browser data to remove it.</p>
+              <h3>Other websites</h3>
+              <p>Links to Instagram and other sites take you to services with their own cookie rules.</p>
+              <p>If we ever add anything that needs your consent, we'll ask before it runs and update this page.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -481,7 +576,7 @@
 
   <footer class="site-footer" role="contentinfo">
     <div class="wrap foot">
-      <a class="brand brand-foot" href="#top" aria-label="Back to top">
+      <a class="brand brand-foot" href="#top" aria-label="Repeatless.co, back to top">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
           <circle cx="20" cy="20" r="16.5" fill="none" stroke="#ffff00" stroke-width="6" />
           <circle cx="20" cy="20" r="10" fill="none" stroke="#00ff00" stroke-width="4.5" />
@@ -494,6 +589,10 @@
         <a href="#how">How it works</a>
         <a href="#faq">FAQ</a>
         <a href="#accessibility">Accessibility</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#terms">Terms</a>
+        <a href="#refunds">Refunds</a>
+        <a href="#cookies">Cookies</a>
         <a href="https://www.instagram.com/repeatlessco/" target="_blank" rel="me noopener">Instagram<span class="sr"> (opens in a new tab)</span></a>
       </nav>
       <p class="copy">&copy; <span data-year>2026</span> Repeatless &middot; Since 2026</p>

@@ -25,7 +25,7 @@ are now stale. The `repeatless-website` app is a console that previews that fold
 
 Everything you change lives in the URL, so the shell's Copy state button reopens the page as you see it:
 `section` (section in view), `demo` (`hand` / `auto`), `faq` (open questions, for example `0,3`), `menu` (`1` while
-the mobile menu is open) and `name` / `email` / `task` (contact-form drafts).
+the mobile menu is open), `legal` (open policies) and `name` / `email` / `task` (contact-form drafts).
 
 The site keeps its own brand colours in both shell themes. There is no Python and no network use at runtime. The
 social-card URLs in `<head>` point at the live domain and are never fetched here.

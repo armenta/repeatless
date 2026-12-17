@@ -18,6 +18,7 @@
  *   accent   pink|sky|orange|violet                (absent = yellow)
  *   dock     "1" while the Make-it-yours panel is open
  *   name, email, task   contact-form drafts
+ *   legal    open policies, e.g. "privacy,terms"
  * Controls write params; fused.params.onChange -> draw() is the single path
  * that changes the page. Outside fused-render the same code keeps the state
  * in a local object, so the file still works as a plain static site.
@@ -102,7 +103,15 @@ const CONFIG = {
   });
 
   // ── Sections: which one is in view <-> ?section= ─────────────────────────
-  const SECTION_IDS = ["top", "who", "offers", "how", "promises", "faq", "contact", "accessibility"];
+  const SECTION_IDS = ["top", "who", "offers", "how", "promises", "faq", "contact", "accessibility",
+    "legal", "privacy", "terms", "refunds", "cookies"];
+  const POLICIES = ["privacy", "terms", "refunds", "cookies"];
+  // A plain link like repeatless.co/#privacy (no fused params on the live site).
+  const hash = location.hash.slice(1);
+  if (!P && SECTION_IDS.includes(hash)) {
+    local.section = hash;
+    if (POLICIES.includes(hash)) local.legal = hash;
+  }
   const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean);
   const header = document.querySelector("[data-header]");
   const normSection = (v) => (v && SECTION_IDS.includes(v) ? v : "top");
@@ -161,6 +170,11 @@ const CONFIG = {
     if (!target) return;
     e.preventDefault();
     const sec = SECTION_IDS.includes(id) ? id : normSection(target.closest("section") && target.closest("section").id);
+    if (POLICIES.includes(id)) {
+      const open = (read("legal") || "").split(",").filter(Boolean);
+      if (!open.includes(id)) write("legal", open.concat(id).join(","));
+      target.querySelector("summary").focus({ preventScroll: true });
+    }
     if (id === "main") {
       target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
@@ -343,7 +357,6 @@ const CONFIG = {
       pauseBtn.addEventListener("click", () => {
         paused = !paused;
         document.documentElement.classList.toggle("anim-paused", paused);
-        pauseBtn.setAttribute("aria-pressed", String(paused));
         pauseBtn.textContent = paused ? "Play animation" : "Pause animation";
         // Freeze exactly where it is: stop the timers AND hold any CSS
         // transition that is mid-flight (tick/row fades), so nothing keeps
@@ -427,6 +440,16 @@ const CONFIG = {
     write("faq", details.map((x, j) => (x.open ? j : -1)).filter((j) => j >= 0).join(","));
   }));
 
+  // ── Policies <-> ?legal=privacy,terms ─────────────────────────────────
+  const policies = [...document.querySelectorAll(".legal details")];
+  function applyLegal() {
+    const open = new Set((read("legal") || "").split(","));
+    policies.forEach((d) => { const o = open.has(d.id); if (d.open !== o) d.open = o; });
+  }
+  policies.forEach((d) => d.addEventListener("toggle", () => {
+    write("legal", policies.filter((x) => x.open).map((x) => x.id).join(","));
+  }));
+
   // ── Contact form ───────────────────────────────────────────────────────
   const form = document.querySelector("[data-form]");
   const fields = form ? {
@@ -457,14 +480,18 @@ const CONFIG = {
       status.className = "form-status " + (cls || "");
       status.setAttribute("role", cls === "err" ? "alert" : "status");
     };
-    Object.values(fields).forEach((el) => el && el.addEventListener("input", () => el.removeAttribute("aria-invalid")));
+    // Consent is validated with the fields but never saved as a draft.
+    const checked = [...Object.values(fields), form.querySelector("#f-consent")].filter(Boolean);
+    const LABELS = { "f-name": "your name", "f-email": "a valid email", "f-task": "the task", "f-consent": "the agreement checkbox" };
+    const clearInvalid = (el) => { el.removeAttribute("aria-invalid"); };
+    checked.forEach((el) => el.addEventListener("input", () => clearInvalid(el)));
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      Object.values(fields).forEach((el) => el && el.removeAttribute("aria-invalid"));
+      checked.forEach(clearInvalid);
       if (!form.checkValidity()) {
-        const bad = Object.values(fields).filter((el) => el && !el.checkValidity());
+        const bad = checked.filter((el) => !el.checkValidity());
         bad.forEach((el) => el.setAttribute("aria-invalid", "true"));
-        say("Please fix " + (bad.length === 1 ? "the highlighted field" : "the highlighted fields") + " and try again.", "err");
+        say("Please check: " + bad.map((el) => LABELS[el.id]).join(", ") + ".", "err");
         form.reportValidity();
         if (bad[0]) bad[0].focus();
         return;
@@ -503,6 +530,7 @@ const CONFIG = {
     applyMenu();
     applyDemo();
     applyFaq();
+    applyLegal();
     applyForm();
     applySection(!firstDraw);
     firstDraw = false;
